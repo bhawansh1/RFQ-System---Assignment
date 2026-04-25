@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model RFQ {
+  id                     String    @id @default(uuid())
+  name                   String
+  startDate              DateTime
+  initialCloseDate       DateTime
+  currentCloseDate       DateTime
+  forcedCloseDate        DateTime
+  pickupDate             DateTime
+  status                 String    @default("ACTIVE") // ACTIVE, CLOSED, FORCE_CLOSED
+  triggerWindowMinutes   Int
+  extensionDurationMinutes Int
+  extensionTriggerType   String    // BID_RECEIVED, RANK_CHANGE, L1_RANK_CHANGE
+
+  bids                   Bid[]
+  activityLogs           ActivityLog[]
+
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+}
+
+model Bid {
+  id                 String   @id @default(uuid())
+  rfqId              String
+  rfq                RFQ      @relation(fields: [rfqId], references: [id])
+  carrierName        String
+  freightCharges     Float
+  originCharges      Float
+  destinationCharges Float
+  totalAmount        Float
+  transitTime        String
+  validity           String
+  
+  createdAt          DateTime @default(now())
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  rfqId     String
+  rfq       RFQ      @relation(fields: [rfqId], references: [id])
+  action    String   // BID_RECEIVED, AUCTION_EXTENDED, FORCE_CLOSED
+  details   String
+  
+  createdAt DateTime @default(now())
+}
